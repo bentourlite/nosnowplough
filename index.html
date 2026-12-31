@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Valmorel snow report</title>
+<meta name="claude:search" content="Snow forecast and ski conditions dashboard for Valmorel and Saint-François-Longchamp, the linked Grand Domaine ski area. Pick a side, day and altitude for a ski score, snow surface, fresh snow, wind, model agreement and this winter against the last ten. Terrain pictures and a domain map show snow cover, with pistes and lifts that switch on and off. Also: ski weather, piste map, powder forecast.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="hero">
+  <div class="top wrap">
+    <b>Valmorel snow report</b>
+    <span id="status" role="status">Loading weather data…</span>
+    <button id="refresh" type="button">Refresh</button>
+  </div>
+  <div class="say wrap">
+    <h1 id="headline">Reading the mountain…</h1>
+    <p id="lede"></p>
+  </div>
+  <div id="view"><canvas id="bowl" role="img" aria-label="Mountain picture"></canvas><svg id="runs" aria-hidden="true"></svg><div id="marks"></div></div>
+</header>
+
+<main id="main" hidden>
+  <section class="deep">
+    <div class="wrap">
+      <div class="bar">
+        <fieldset id="sides"><legend>Side of the mountain</legend></fieldset>
+        <fieldset id="alts"><legend>Altitude</legend></fieldset>
+        <label class="switch"><input type="checkbox" id="pistes" role="switch"><i></i><span>Show pistes and lifts</span></label>
+        <div class="key livekey" hidden></div>
+        <label id="hourbox" for="hour"><span>Time in the picture <b id="hourlab"></b></span><input type="range" id="hour" min="0" max="23" step="1"></label>
+      </div>
+      <div id="days" role="group" aria-label="Choose a day"></div>
+    </div>
+  </section>
+
+  <section class="tint" id="live">
+    <div class="wrap">
+      <h2 id="livehead">Lifts and pistes now</h2>
+      <p class="sub" id="livesub" role="status">Loading status from the resort…</p>
+      <div id="livebody" hidden>
+        <div class="two even" id="livesides"></div>
+        <div class="two even">
+          <div><h3>Links between areas</h3><div id="livelinks"></div></div>
+          <div id="reported"></div>
+        </div>
+        <details><summary>Every lift and piste</summary><div class="two even" id="livelist"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="day">
+    <h2 id="dayname"></h2>
+    <div class="two">
+      <div>
+        <div id="scorebox"></div>
+        <div id="parts"></div>
+      </div>
+      <div>
+        <div id="hourly"></div>
+        <details><summary>Hourly figures</summary><div class="scroll" id="hourlyT"></div></details>
+      </div>
+    </div>
+    <h3>Both sides by altitude</h3>
+    <table class="stack" id="bands"></table>
+  </section>
+
+  <section class="deep">
+    <div class="wrap map2">
+      <div>
+        <h2>The whole domain</h2>
+        <p id="maptext"></p>
+        <div id="sidecards"></div>
+        <label class="switch"><input type="checkbox" id="pistes2" role="switch"><i></i><span>Show pistes and lifts</span></label>
+        <div class="key" id="mapkey"><span><i class="r0"></i>Green</span><span><i class="r1"></i>Blue</span><span><i class="r2"></i>Red</span><span><i class="r3"></i>Black</span><span><i class="lift"></i>Lift</span></div>
+        <div class="key livekey" hidden></div>
+        <p class="fine">Hover or tap a line for its name and status. Runs as mapped by volunteers, which can differ from the official piste map. Not for navigation. <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></p>
+      </div>
+      <div id="map"><canvas id="mapc" role="img" aria-label="Overhead map of the linked ski area with estimated snow cover"></canvas><svg id="mapruns" aria-hidden="true"></svg><div id="places"></div><span class="north">North ↑</span></div>
+    </div>
+  </section>
+
+  <section class="tint">
+    <div class="wrap">
+      <h2 id="snowhead">Snow in the next ten days</h2>
+      <p class="sub" id="snowsub"></p>
+      <div class="two wide">
+        <div>
+          <div class="key"><span><i class="k1"></i>Main forecast</span><span><i class="k2"></i>Each weather model</span></div>
+          <div id="models"></div>
+        </div>
+        <div id="totals"></div>
+      </div>
+      <details><summary>Model figures by day</summary><div class="scroll" id="modelsT"></div></details>
+    </div>
+  </section>
+
+  <section class="wrap" id="season">
+    <h2 id="seasonhead">This winter so far</h2>
+    <p class="sub" id="seasonsub"></p>
+    <div class="two even">
+      <div>
+        <h3>Snowfall added up since 1 November</h3>
+        <div class="key"><span><i class="k1 line"></i>This winter</span><span><i class="k3"></i>Range of the last ten</span><span><i class="k4"></i>Their median</span></div>
+        <div id="cum"></div>
+        <details><summary>Winter by winter</summary><div class="scroll" id="cumT"></div></details>
+      </div>
+      <div>
+        <h3>Estimated snow depth off the groomed pistes</h3>
+        <div class="key"><span><i class="k1 line"></i>To date</span><span><i class="k5"></i>Forecast</span></div>
+        <div id="depth"></div>
+        <details><summary>Depth by week</summary><div class="scroll" id="depthT"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="deep">
+    <div class="wrap two even foot">
+      <div>
+        <h2>Check before you go</h2>
+        <p>Opening status comes from the resort and can change within minutes, mostly with wind. Signs and patrollers on the mountain always come first. Off the marked pistes, read the full avalanche bulletin.</p>
+        <ul>
+          <li><a href="https://skipass.valmorel.com/fr/plan-des-pistes">Valmorel lifts and pistes, live (in French)</a></li>
+          <li><a href="https://stfrancois.labellemontagne.com/fr/hiver/infos-station/ouverture-des-pistes/#domaine-skiable">Saint-François-Longchamp lifts and pistes (in French)</a></li>
+          <li><a href="https://meteofrance.com/meteo-montagne">Météo-France mountain weather and avalanche bulletins</a></li>
+          <li><a href="https://www.avalanches.org/">European avalanche warning services</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>How the numbers are made</h2>
+        <details><summary>Snowfall</summary><p>Hourly precipitation, temperature and humidity are read for three altitudes. Wet-bulb temperature decides how much falls as snow: all of it at 0° or below, none at 1.5° or above. A millimetre of water becomes 0.6 cm of snow near freezing and up to 1.5 cm at −12°.</p></details>
+        <details><summary>Depth and surface</summary><p>Each side has one weather point, read at three altitudes, so wind is the same at every altitude on a side. A simple snowpack runs hour by hour from 15 October, adding snowfall, then settling, melting and refreezing it. It knows nothing of snowmaking, grooming or drifting, so treat depth as an estimate and trust the resort’s measured figure over it.</p></details>
+        <details><summary>Lift and piste status</summary><p>Read live from the resort’s Digisnow status service, for both sides. Names are matched to the OpenStreetMap lines on the pictures and map. A line with no match, or no report, is drawn faint and never counted as open. Status is about now, so it does not change the ski score or the forecast.</p></details>
+        <details><summary>Ski score</summary><p>Average over 09:00 to 17:00. Snow surface counts for 45%, cover 20%, sky and visibility 20%, wind 15%. The parts are multiplied together, so one very poor part pulls the whole score down. 80 and above is excellent, 65 good, 45 fair. The weights are this page’s own judgement, not a published standard.</p></details>
+        <details><summary>Data</summary><p>Forecasts and archive from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), which redistributes Météo-France, ECMWF, DWD and NOAA models and the ERA5 reanalysis. Terrain from the Terrarium elevation tiles on AWS Open Data. Pistes and lifts from OpenStreetMap (ODbL), through Overture Maps. These are model values for grid cells a few kilometres wide, not readings from a station in Valmorel.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="tip" hidden></div>
+<script src="js/config.js"></script>
+<script src="js/model.js"></script>
+<script src="js/api.js"></script>
+<script src="js/terrain.js"></script>
+<script src="data/snapshot.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/live.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
